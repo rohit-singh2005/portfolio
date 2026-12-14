@@ -23,7 +23,7 @@ export default function About() {
               </Magnetic>
             </Reveal>
           </div>
-          <Reveal delay={0.1} className="grid grid-cols-3 gap-4 md:grid-cols-1">
+          <Reveal delay={0.1} className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:grid-cols-1">
             {site.stats.map(([n, l]) => (
               <div key={l} className="rounded-2xl border border-ink/15 p-5">
                 <Counter value={n} className="text-4xl font-semibold" />

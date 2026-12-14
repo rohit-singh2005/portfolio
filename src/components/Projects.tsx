@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { projects, type Project } from "@/lib/site";
@@ -12,6 +12,13 @@ export default function Projects() {
   const [filter, setFilter] = useState<(typeof kinds)[number]>("All");
   const [open, setOpen] = useState<Project | null>(null);
   const list = projects.filter((p) => filter === "All" || p.kind === filter);
+
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [open]);
 
   return (
     <Section id="work" eyebrow="SELECTED WORK" title={<>Things I&apos;ve <span className="font-serif italic">built</span></>}>

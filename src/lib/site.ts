@@ -95,7 +95,11 @@ export const projects: Project[] = [
     kind: "ML / IR",
     period: "2026",
     blurb: "RAG chatbot over 1.5M Lok Sabha debate chunks.",
-    points: ["FAISS retrieval with Gemini / Groq LLMs for Indian parliamentary intelligence."],
+    points: [
+      "RAG chatbot over 1,501,518 Lok Sabha debate chunks (2000 to present), searched with FAISS.",
+      "Answers come out as formal Minutes of the Meeting, using only the retrieved text and citing sources.",
+      "Gemini is the primary LLM with an automatic Groq fallback; installable as a PWA.",
+    ],
     tags: ["TypeScript", "FAISS", "Gemini", "Groq"],
     href: "https://github.com/rohit-singh2005/sansad-saathi",
     images: ["/projects/sansad/home.jpg", "/projects/sansad/features.jpg", "/projects/sansad/chat.jpg"],
