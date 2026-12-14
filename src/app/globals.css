@@ -46,3 +46,16 @@ html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
 
 .text-outline { color: transparent; -webkit-text-stroke: 2px rgb(var(--ink) / 0.35); }
 .text-outline:hover { -webkit-text-stroke-color: transparent; }
+
+@keyframes drift { to { transform: translateX(-50%); } }
+.cloud-drift { animation: drift 240s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cloud-drift { animation: none; } }
+
+/* pixel type reads best with neutral spacing and no font smoothing blur */
+.tracking-tight, .tracking-tighter { letter-spacing: 0 !important; }
+body { letter-spacing: 0.01em; }
+.font-serif { font-style: italic; }
+
+/* Legible hero text on the busy pixel sky: a hard pixel-style shadow in the opposite tone */
+.hero-text { text-shadow: 3px 3px 0 rgba(255,255,255,.55); }
+.dark .hero-text { text-shadow: 3px 3px 0 rgba(0,0,0,.45); }

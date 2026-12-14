@@ -5,6 +5,7 @@ import {
   useScroll, useSpring, useTransform, useVelocity, type MotionValue,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { Pixels, pickaxeGrid } from "./mc/pixel";
 
 /* Top scroll progress bar */
 export function ScrollProgress() {
@@ -19,6 +20,7 @@ export function Cursor() {
   const [on, setOn] = useState(false);
   const [big, setBig] = useState(false);
   const [label, setLabel] = useState<string | null>(null);
+  const [down, setDown] = useState(false);
   const x = useMotionValue(-100), y = useMotionValue(-100);
   const rx = useSpring(x, { stiffness: 180, damping: 22, mass: 0.5 });
   const ry = useSpring(y, { stiffness: 180, damping: 22, mass: 0.5 });
@@ -34,9 +36,14 @@ export function Cursor() {
       setLabel(t.closest<HTMLElement>("[data-cursor]")?.dataset.cursor ?? null);
       setBig(!!t.closest("a, button, input, textarea"));
     };
+    const dn = () => setDown(true), up = () => setDown(false);
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerover", over, { passive: true });
+    addEventListener("pointerdown", dn);
+    addEventListener("pointerup", up);
     return () => {
+      removeEventListener("pointerdown", dn);
+      removeEventListener("pointerup", up);
       document.documentElement.classList.remove("has-cursor");
       removeEventListener("pointermove", move);
       removeEventListener("pointerover", over);
@@ -44,10 +51,21 @@ export function Cursor() {
   }, [reduce, x, y]);
 
   if (!on) return null;
+  const mine = label === "MINE";
   const size = label ? 88 : big ? 54 : 16;
   return (
     <>
-      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[120]" style={{ x: rx, y: ry }}>
+      {/* pixel pickaxe while hovering a block; it swings on click */}
+      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[9999]" style={{ x, y, opacity: mine ? 1 : 0 }}>
+        <motion.div
+          style={{ width: 52, height: 61, marginLeft: -26 - 21, marginTop: 21 - 61, transformOrigin: "50% 100%" }}
+          animate={{ rotate: mine && down ? 100 : 40, scale: mine ? 1 : 0.5 }}
+          transition={{ type: "spring", stiffness: 700, damping: 18 }}
+        >
+          <Pixels grid={pickaxeGrid} className="h-full w-full drop-shadow-[2px_2px_0_rgba(0,0,0,.45)]" />
+        </motion.div>
+      </motion.div>
+      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[120]" style={{ x: rx, y: ry, opacity: mine ? 0 : 1 }}>
         <div className="-translate-x-1/2 -translate-y-1/2">
           <motion.div
             animate={{ width: size, height: size, backgroundColor: label ? "rgb(232 66 54)" : big ? "rgb(255 255 255)" : "rgb(255 255 255 / 0)" }}
