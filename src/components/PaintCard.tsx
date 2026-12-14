@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
 
 /* ---------- tiny seeded RNG so server and client render the same art ---------- */
@@ -56,6 +56,15 @@ export default function PaintCard({ title, hint, href, hue, index }: { title: st
   const [splats, setSplats] = useState<Splat[]>([]);
   const nextId = useRef(0);
   const [armed, setArmed] = useState(false);
+  // Dragging (and drag-to-open) is for mouse users on larger screens only: on phones it would fight with scrolling.
+  const [canDrag, setCanDrag] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+    const upd = () => setCanDrag(mq.matches);
+    upd();
+    mq.addEventListener("change", upd);
+    return () => mq.removeEventListener("change", upd);
+  }, []);
   const OPEN_AT = 90; // px dragged before the repo opens on release
 
   // Deterministic artwork per card
@@ -102,10 +111,10 @@ export default function PaintCard({ title, hint, href, hue, index }: { title: st
 
   return (
     <motion.div
-      drag dragSnapToOrigin dragElastic={0.25} whileDrag={{ scale: 1.04, zIndex: 20, rotate: index % 2 ? 2 : -2 }}
-      onDrag={(_, i) => setArmed(Math.hypot(i.offset.x, i.offset.y) > OPEN_AT)}
+      drag={canDrag} dragSnapToOrigin dragElastic={0.25} whileDrag={{ scale: 1.04, zIndex: 20, rotate: index % 2 ? 2 : -2 }}
+      onDrag={(_, i) => canDrag && setArmed(Math.hypot(i.offset.x, i.offset.y) > OPEN_AT)}
       onDragEnd={(_, i) => {
-        if (Math.hypot(i.offset.x, i.offset.y) > OPEN_AT) window.open(href, "_blank", "noopener,noreferrer");
+        if (canDrag && Math.hypot(i.offset.x, i.offset.y) > OPEN_AT) window.open(href, "_blank", "noopener,noreferrer");
         setArmed(false);
       }}
       whileHover={{ y: -4 }}
@@ -175,7 +184,7 @@ export default function PaintCard({ title, hint, href, hue, index }: { title: st
         </svg>
 
         <motion.div aria-hidden style={{ background: glare }} className="pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-100" />
-        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] text-white opacity-0 backdrop-blur transition group-hover:opacity-100">tap to splash · drag to open</span>
+        <span className="pointer-events-none absolute right-3 top-3 hidden rounded-full bg-black/35 px-2.5 py-1 text-xs text-white opacity-0 backdrop-blur transition group-hover:opacity-100 md:block">tap to splash · drag to open</span>
         <AnimatePresence>
           {armed && (
             <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}

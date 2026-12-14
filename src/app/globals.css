@@ -13,7 +13,7 @@
   --accent: 255 112 92;
 }
 
-html { scroll-behavior: auto; }
+html { scroll-behavior: auto; font-size: 108%; } /* Jersey 20 runs small, scale text up a touch */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
@@ -59,3 +59,7 @@ body { letter-spacing: 0.01em; }
 /* Legible hero text on the busy pixel sky: a hard pixel-style shadow in the opposite tone */
 .hero-text { text-shadow: 3px 3px 0 rgba(255,255,255,.55); }
 .dark .hero-text { text-shadow: 3px 3px 0 rgba(0,0,0,.45); }
+
+/* Jersey 20 runs small: lift the smallest utility sizes so labels stay readable */
+.text-xs { font-size: 0.9rem; line-height: 1.25rem; }
+.text-sm { font-size: 1rem; line-height: 1.4rem; }

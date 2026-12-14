@@ -64,7 +64,7 @@ export default function FolderTile({ p, index }: { p: Project; index: number }) 
       </div>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {p.tags.slice(0, 3).map((t) => (
-          <span key={t} className="rounded-full border border-ink/20 px-2.5 py-1 text-[10px] uppercase tracking-wider opacity-70">{t}</span>
+          <span key={t} className="rounded-full border border-ink/20 px-2.5 py-1 text-xs uppercase tracking-wider opacity-70">{t}</span>
         ))}
       </div>
     </>
